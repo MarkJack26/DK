@@ -53,7 +53,7 @@ test('Jumpman runs, climbs full ladders, and rejects broken ladders', () => {
   assert.equal(engine.player.climbing, true);
 
   // Climb all the way to Tier 1
-  stepFrames(engine, 50, () => ({ up: true }));
+  stepFrames(engine, 65, () => ({ up: true }));
   assert.equal(engine.player.climbing, false);
   assert.equal(engine.player.onGround, true);
   assert.ok(engine.player.y < 220, 'Jumpman reached Tier 1');
@@ -139,6 +139,28 @@ test('Hammer smashes barrels for +300 and fireballs for +500', () => {
   stepFrames(engine, 2);
   assert.equal(engine.fireballs.length, 0);
   assert.equal(engine.score, 800);
+});
+
+test('Jumpman must jump to collect hammers and cannot grab them while walking', () => {
+  const engine = new DonkeyKongEngine({ rng: () => 0.99 });
+  engine.startNewGame({ startStage: STAGE_25M, skipIntro: true });
+
+  // Place Jumpman on Tier 1 directly below hammer h2 (x: 172, y: 195)
+  engine.player.x = 165;
+  engine.player.y = 215;
+
+  // Walk past underneath h2 without jumping
+  stepFrames(engine, 25, () => ({ right: true }));
+  assert.equal(engine.player.hammerTimer, 0, 'Walking under hammer must not collect it');
+  assert.equal(engine.hammers[1].taken, false);
+
+  // Move back under h2 and jump
+  engine.player.x = 172;
+  engine.player.y = 215;
+  stepFrames(engine, 1, () => ({ jumpPressed: true }));
+  stepFrames(engine, 25);
+  assert.ok(engine.player.hammerTimer > 0, 'Jumping under hammer collects it');
+  assert.equal(engine.hammers[1].taken, true);
 });
 
 test('Falling from a high girder causes fatal fall damage', () => {

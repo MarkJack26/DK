@@ -203,8 +203,8 @@ function build25m() {
       { x: 132, topY: 52, bottomY: 80, broken: false },
     ],
     hammers: [
-      { id: 'h1', x: 24, y: 128 },
-      { id: 'h2', x: 172, y: 196 },
+      { id: 'h1', x: 10, y: 121 },
+      { id: 'h2', x: 172, y: 195 },
     ],
     bonusItems: [],
     conveyors: [],
@@ -267,14 +267,14 @@ function build50m() {
       { x: 132, topY: 52, bottomY: 88, broken: false },
     ],
     conveyors: [
-      { id: 'c1_l', x1: 0, x2: 104, y: 208, baseDir: 1, speed: 24, pulleyX: 112 },
-      { id: 'c1_r', x1: 120, x2: 224, y: 208, baseDir: -1, speed: 24, pulleyX: 112 },
-      { id: 'c3_l', x1: 0, x2: 104, y: 128, baseDir: -1, speed: 26, pulleyX: 112 },
-      { id: 'c3_r', x1: 120, x2: 224, y: 128, baseDir: 1, speed: 26, pulleyX: 112 },
+      { id: 'c1_l', x1: 0, x2: 104, y: 208, baseDir: 1, speed: 18, pulleyX: 112 },
+      { id: 'c1_r', x1: 120, x2: 224, y: 208, baseDir: -1, speed: 18, pulleyX: 112 },
+      { id: 'c3_l', x1: 0, x2: 104, y: 128, baseDir: -1, speed: 19, pulleyX: 112 },
+      { id: 'c3_r', x1: 120, x2: 224, y: 128, baseDir: 1, speed: 19, pulleyX: 112 },
     ],
     hammers: [
-      { id: 'h1', x: 112, y: 192 },
-      { id: 'h2', x: 40, y: 112 },
+      { id: 'h1', x: 112, y: 188 },
+      { id: 'h2', x: 40, y: 108 },
     ],
     bonusItems: [
       { id: 'b1', type: 'purse', x: 14, y: 168 },
@@ -334,8 +334,8 @@ function build75m() {
       { x: 132, topY: 52, bottomY: 88, broken: false },
     ],
     elevatorShafts: [
-      { id: 'el_up', x: 74, halfWidth: 10, dir: -1, speed: 34, minY: 96, maxY: 256, count: 2 },
-      { id: 'el_dn', x: 150, halfWidth: 10, dir: 1, speed: 34, minY: 96, maxY: 256, count: 2 },
+      { id: 'el_up', x: 74, halfWidth: 10, dir: -1, speed: 24, minY: 96, maxY: 256, count: 2 },
+      { id: 'el_dn', x: 150, halfWidth: 10, dir: 1, speed: 24, minY: 96, maxY: 256, count: 2 },
     ],
     springConfig: {
       startX: 52,
@@ -405,8 +405,8 @@ function build100m() {
       { id: 'r8', x: 160, y: 88, halfWidth: 6, removed: false },
     ],
     hammers: [
-      { id: 'h1', x: 112, y: 152 },
-      { id: 'h2', x: 184, y: 192 },
+      { id: 'h1', x: 112, y: 148 },
+      { id: 'h2', x: 184, y: 188 },
     ],
     bonusItems: [
       { id: 'b1', type: 'umbrella', x: 40, y: 168 },

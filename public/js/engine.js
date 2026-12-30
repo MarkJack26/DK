@@ -679,7 +679,7 @@ export class DonkeyKongEngine {
         this.spawnBarrel(isBlue, isFirstBlue);
         dk.pose = 'throw';
         dk.poseTimer = 0.35;
-        const baseInterval = Math.max(1.25, 2.5 - (this.level - 1) * 0.22);
+        const baseInterval = Math.max(1.6, 3.0 - (this.level - 1) * 0.22);
         dk.throwCooldown = baseInterval + (this.rng() * 0.5 - 0.2);
       }
     }
@@ -689,7 +689,7 @@ export class DonkeyKongEngine {
       dk.pose = Math.sin(this.globalTime * 3) > 0.65 ? 'pound' : 'idle';
       this.pieSpawnTimer -= dt;
       if (this.pieSpawnTimer <= 0) {
-        this.pieSpawnTimer = Math.max(1.8, 3.2 - (this.level - 1) * 0.25);
+        this.pieSpawnTimer = Math.max(2.2, 3.8 - (this.level - 1) * 0.25);
         if (this.pies.length < 6 + this.level) {
           this.spawnPie();
         }
@@ -708,7 +708,7 @@ export class DonkeyKongEngine {
       dk.pose = Math.sin(this.globalTime * 4) > 0.7 ? 'throw' : 'idle';
       this.springSpawnTimer -= dt;
       if (this.springSpawnTimer <= 0) {
-        this.springSpawnTimer = Math.max(1.4, 2.5 - (this.level - 1) * 0.18);
+        this.springSpawnTimer = Math.max(1.8, 3.0 - (this.level - 1) * 0.18);
         this.spawnSpring();
       }
     }
@@ -789,8 +789,8 @@ export class DonkeyKongEngine {
       kind: 'spring',
       x: cfg.startX,
       y: cfg.startY - 12,
-      vx: 58 + (this.level - 1) * 4,
-      vy: -80,
+      vx: 44 + (this.level - 1) * 3,
+      vy: -65,
       fallingShaft: false,
       bouncePhase: 0,
     });
@@ -1001,7 +1001,7 @@ export class DonkeyKongEngine {
         s.y += s.vy * dt;
         if (s.y >= cfg.startY && s.x < cfg.fallX - 4) {
           s.y = cfg.startY;
-          s.vy = -124;
+          s.vy = -108;
           this.emit('spring_bounce', { x: s.x, y: s.y });
         }
         if (s.x >= cfg.fallX) {
@@ -1027,15 +1027,17 @@ export class DonkeyKongEngine {
   checkPickupsAndRivets() {
     const p = this.player;
 
-    // Hammers
-    for (const h of this.hammers) {
-      if (h.taken) continue;
-      if (Math.abs(p.x - h.x) <= 9 && Math.abs((p.y - 8) - h.y) <= 11) {
-        h.taken = true;
-        p.hammerTimer = HAMMER_DURATION;
-        p.hammerSwingPhase = 0;
-        this.hammerBeatTimer = 0;
-        this.emit('hammer_pickup', { x: h.x, y: h.y });
+    // Hammers: must jump (be airborne, not standing or climbing) to grab!
+    if (!p.onGround && !p.climbing) {
+      for (const h of this.hammers) {
+        if (h.taken) continue;
+        if (Math.abs(p.x - h.x) <= 8 && Math.abs((p.y - 10) - h.y) <= 9) {
+          h.taken = true;
+          p.hammerTimer = HAMMER_DURATION;
+          p.hammerSwingPhase = 0;
+          this.hammerBeatTimer = 0;
+          this.emit('hammer_pickup', { x: h.x, y: h.y });
+        }
       }
     }
 

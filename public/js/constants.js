@@ -9,14 +9,14 @@ export const CANVAS_HEIGHT = LOGICAL_HEIGHT * HD_SCALE; // 1024
 export const FIXED_DT = 1 / 60;
 export const GIRDER_THICKNESS = 7;
 
-// Jumpman physics (logical px/s)
+// Jumpman physics (logical px/s — tuned to 1981 arcade pacing)
 export const PLAYER_WIDTH = 12;
 export const PLAYER_HEIGHT = 15;
-export const PLAYER_RUN_SPEED = 62;
-export const PLAYER_CLIMB_SPEED = 46;
-export const PLAYER_JUMP_VY = -152;
-export const GRAVITY = 540;
-export const MAX_FALL_SPEED = 220;
+export const PLAYER_RUN_SPEED = 40;
+export const PLAYER_CLIMB_SPEED = 30;
+export const PLAYER_JUMP_VY = -135;
+export const GRAVITY = 420;
+export const MAX_FALL_SPEED = 185;
 export const MAX_SAFE_FALL_DROP = 21; // Falling > ~1 jump height to a lower girder is fatal
 
 // Hammer
@@ -27,10 +27,10 @@ export const HAMMER_REACH_Y = 16;
 
 // Enemies
 export const BARREL_RADIUS = 5;
-export const BARREL_SPEED_BASE = 68;
-export const FIREBALL_SPEED_BASE = 38;
-export const PIE_SPEED_BASE = 34;
-export const SPRING_GRAVITY = 380;
+export const BARREL_SPEED_BASE = 44;
+export const FIREBALL_SPEED_BASE = 24;
+export const PIE_SPEED_BASE = 22;
+export const SPRING_GRAVITY = 280;
 
 // Scoring
 export const SCORE_JUMP_SINGLE = 100;
