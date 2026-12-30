@@ -632,9 +632,9 @@ export function drawSpring(ctx, spring) {
   ctx.lineTo(4, 5);
   ctx.stroke();
 
-  ctx.fillStyle = '#e0f2fe';
-  ctx.fillRect(-4.5, -5.8, 9, 1.4);
-  ctx.fillRect(-4.5, 4.4, 9, 1.4);
+  ctx.fillStyle = '#f43f5e';
+  ctx.fillRect(-4.5, -5.8, 9, 1.5);
+  ctx.fillRect(-4.5, 4.4, 9, 1.5);
   ctx.restore();
 }
 

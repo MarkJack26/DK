@@ -9,14 +9,14 @@ export const CANVAS_HEIGHT = LOGICAL_HEIGHT * HD_SCALE; // 1024
 export const FIXED_DT = 1 / 60;
 export const GIRDER_THICKNESS = 7;
 
-// Jumpman physics (logical px/s — tuned to 1981 arcade pacing)
+// Jumpman physics (logical px/s — matched to 1981 US arcade video pacing)
 export const PLAYER_WIDTH = 12;
 export const PLAYER_HEIGHT = 15;
-export const PLAYER_RUN_SPEED = 40;
-export const PLAYER_CLIMB_SPEED = 30;
-export const PLAYER_JUMP_VY = -135;
-export const GRAVITY = 420;
-export const MAX_FALL_SPEED = 185;
+export const PLAYER_RUN_SPEED = 56;
+export const PLAYER_CLIMB_SPEED = 36;
+export const PLAYER_JUMP_VY = -146;
+export const GRAVITY = 560;
+export const MAX_FALL_SPEED = 210;
 export const MAX_SAFE_FALL_DROP = 21; // Falling > ~1 jump height to a lower girder is fatal
 
 // Hammer
@@ -27,10 +27,10 @@ export const HAMMER_REACH_Y = 16;
 
 // Enemies
 export const BARREL_RADIUS = 5;
-export const BARREL_SPEED_BASE = 44;
-export const FIREBALL_SPEED_BASE = 24;
-export const PIE_SPEED_BASE = 22;
-export const SPRING_GRAVITY = 280;
+export const BARREL_SPEED_BASE = 56;
+export const FIREBALL_SPEED_BASE = 36;
+export const PIE_SPEED_BASE = 28;
+export const SPRING_GRAVITY = 380;
 
 // Scoring
 export const SCORE_JUMP_SINGLE = 100;
@@ -61,9 +61,9 @@ export const STAGE_INFO = {
 };
 
 // Progression modes:
-// 'full4' plays all 4 stages (25m -> 50m -> 75m -> 100m) on every level.
 // 'us1981' matches original US arcade rotation (L1: 25,100; L2: 25,75,100; L3+: 25,50,75,100).
-export function getStagesForLevel(level, mode = 'full4') {
+// 'full4' plays all 4 stages (25m -> 50m -> 75m -> 100m) on every level.
+export function getStagesForLevel(level, mode = 'us1981') {
   if (mode === 'us1981') {
     if (level === 1) return [STAGE_25M, STAGE_100M];
     if (level === 2) return [STAGE_25M, STAGE_75M, STAGE_100M];
@@ -86,4 +86,4 @@ export const STATE_FINALE = 'finale';
 export const STATE_GAME_OVER = 'game_over';
 
 export const STORAGE_KEY_HIGH_SCORE = 'dk_hd_high_score_v1';
-export const STORAGE_KEY_SETTINGS = 'dk_hd_settings_v1';
+export const STORAGE_KEY_SETTINGS = 'dk_hd_settings_v2';

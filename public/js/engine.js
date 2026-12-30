@@ -55,7 +55,7 @@ import {
 export class DonkeyKongEngine {
   constructor(options = {}) {
     this.rng = options.rng || Math.random;
-    this.mode = options.mode || 'full4'; // 'full4' | 'us1981'
+    this.mode = options.mode || 'us1981'; // 'us1981' | 'full4'
     this.highScore = options.highScore || 0;
 
     this.state = STATE_TITLE;
@@ -229,12 +229,12 @@ export class DonkeyKongEngine {
 
   getSlidingOffset(ladder) {
     if (!ladder.sliding) return 0;
-    // Period 6.0s: extended (0) for 3.6s, retracts over 0.4s to -18px, stays retracted 1.6s, extends 0.4s
-    const cycle = (this.globalTime + (ladder.phase || 0)) % 6.0;
-    if (cycle < 3.6) return 0;
-    if (cycle < 4.0) return -18 * ((cycle - 3.6) / 0.4);
-    if (cycle < 5.6) return -18;
-    return -18 * (1 - (cycle - 5.6) / 0.4);
+    // Period 3.6s: extended (0) for 1.8s, retracts over 0.35s to -18px, stays retracted 1.1s, extends 0.35s
+    const cycle = (this.globalTime + (ladder.phase || 0)) % 3.6;
+    if (cycle < 1.8) return 0;
+    if (cycle < 2.15) return -18 * ((cycle - 1.8) / 0.35);
+    if (cycle < 3.25) return -18;
+    return -18 * (1 - (cycle - 3.25) / 0.35);
   }
 
   addScore(points, popupX = null, popupY = null, label = null) {
@@ -373,8 +373,8 @@ export class DonkeyKongEngine {
 
   updateBonusTimer(dt) {
     this.bonusTickTimer += dt;
-    if (this.bonusTickTimer >= 2.0) {
-      this.bonusTickTimer -= 2.0;
+    if (this.bonusTickTimer >= 1.0) {
+      this.bonusTickTimer -= 1.0;
       if (this.bonus > 0) {
         this.bonus = Math.max(0, this.bonus - 100);
         if (this.bonus === 0) {
@@ -679,26 +679,36 @@ export class DonkeyKongEngine {
         this.spawnBarrel(isBlue, isFirstBlue);
         dk.pose = 'throw';
         dk.poseTimer = 0.35;
-        const baseInterval = Math.max(1.6, 3.0 - (this.level - 1) * 0.22);
+        const baseInterval = Math.max(1.4, 2.7 - (this.level - 1) * 0.22);
         dk.throwCooldown = baseInterval + (this.rng() * 0.5 - 0.2);
       }
     }
 
-    // Stage 50m: Cement pies spawn on conveyor belts & fireballs from center oil drum
+    // Stage 50m: DK paces on top girder, cement pies spawn on conveyors, fireballs from oil drum
     if (this.layout.id === STAGE_50M) {
-      dk.pose = Math.sin(this.globalTime * 3) > 0.65 ? 'pound' : 'idle';
+      if (this.layout.dk.patrolMinX !== undefined) {
+        dk.x += dk.facing * 26 * dt;
+        if (dk.x >= this.layout.dk.patrolMaxX) {
+          dk.x = this.layout.dk.patrolMaxX;
+          dk.facing = -1;
+        } else if (dk.x <= this.layout.dk.patrolMinX) {
+          dk.x = this.layout.dk.patrolMinX;
+          dk.facing = 1;
+        }
+      }
+      dk.pose = Math.sin(this.globalTime * 4) > 0.6 ? 'pound' : 'idle';
       this.pieSpawnTimer -= dt;
       if (this.pieSpawnTimer <= 0) {
-        this.pieSpawnTimer = Math.max(2.2, 3.8 - (this.level - 1) * 0.25);
-        if (this.pies.length < 6 + this.level) {
+        this.pieSpawnTimer = Math.max(1.8, 3.0 - (this.level - 1) * 0.22);
+        if (this.pies.length < 7 + this.level) {
           this.spawnPie();
         }
       }
       this.fireballSpawnTimer -= dt;
       if (this.fireballSpawnTimer <= 0) {
-        this.fireballSpawnTimer = 6.5;
+        this.fireballSpawnTimer = 6.0;
         if (this.fireballs.length < this.getMaxFireballs() && this.oilDrum) {
-          this.spawnFireball(this.oilDrum.x, this.oilDrum.y, this.rng() < 0.5 ? -1 : 1);
+          this.spawnFireball(this.oilDrum.x, this.oilDrum.y + 40, this.rng() < 0.5 ? -1 : 1);
         }
       }
     }
@@ -708,7 +718,7 @@ export class DonkeyKongEngine {
       dk.pose = Math.sin(this.globalTime * 4) > 0.7 ? 'throw' : 'idle';
       this.springSpawnTimer -= dt;
       if (this.springSpawnTimer <= 0) {
-        this.springSpawnTimer = Math.max(1.8, 3.0 - (this.level - 1) * 0.18);
+        this.springSpawnTimer = Math.max(1.3, 2.1 - (this.level - 1) * 0.18);
         this.spawnSpring();
       }
     }
@@ -767,10 +777,10 @@ export class DonkeyKongEngine {
   }
 
   spawnPie() {
-    // Pick a random conveyor to spawn a cement pie at the incoming end
+    // Pick a random conveyor to spawn a cement pie at its incoming end
     const conv = this.conveyors[Math.floor(this.rng() * this.conveyors.length)];
     if (!conv) return;
-    const spawnX = conv.dir > 0 ? conv.x1 + 4 : conv.x2 - 4;
+    const spawnX = conv.dir > 0 ? conv.x1 + 12 : conv.x2 - 12;
     this.pies.push({
       id: this.nextEntityId++,
       kind: 'pie',
@@ -789,8 +799,8 @@ export class DonkeyKongEngine {
       kind: 'spring',
       x: cfg.startX,
       y: cfg.startY - 12,
-      vx: 44 + (this.level - 1) * 3,
-      vy: -65,
+      vx: 56 + (this.level - 1) * 4,
+      vy: -70,
       fallingShaft: false,
       bouncePhase: 0,
     });
@@ -977,8 +987,8 @@ export class DonkeyKongEngine {
         continue;
       }
       pie.x += conv.dir * (PIE_SPEED_BASE + (this.level - 1) * 3) * dt;
-      // Despawn when entering center pulley or rolling off screen edges
-      if (pie.x < -8 || pie.x > LOGICAL_WIDTH + 8 || Math.abs(pie.x - conv.pulleyX) < 5) {
+      // Despawn when reaching end pulleys or center oil drum bin
+      if (pie.x <= conv.x1 + 8 || pie.x >= conv.x2 - 8) {
         toRemove.push(pie.id);
       }
     }
@@ -1001,7 +1011,7 @@ export class DonkeyKongEngine {
         s.y += s.vy * dt;
         if (s.y >= cfg.startY && s.x < cfg.fallX - 4) {
           s.y = cfg.startY;
-          s.vy = -108;
+          s.vy = -105;
           this.emit('spring_bounce', { x: s.x, y: s.y });
         }
         if (s.x >= cfg.fallX) {

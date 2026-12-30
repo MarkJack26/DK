@@ -35,15 +35,15 @@ function saveHighScore(score) {
 function loadSettings() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
-    if (!raw) return { muted: false, crt: true, mode: 'full4' };
+    if (!raw) return { muted: false, crt: true, mode: 'us1981' };
     const parsed = JSON.parse(raw);
     return {
       muted: !!parsed.muted,
       crt: parsed.crt !== false,
-      mode: parsed.mode === 'us1981' ? 'us1981' : 'full4',
+      mode: parsed.mode === 'full4' ? 'full4' : 'us1981',
     };
   } catch {
-    return { muted: false, crt: true, mode: 'full4' };
+    return { muted: false, crt: true, mode: 'us1981' };
   }
 }
 

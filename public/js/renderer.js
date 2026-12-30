@@ -263,22 +263,42 @@ export class ArcadeRenderer {
     const collapsing = engine.state === STATE_FINALE;
     const collapseDrop = collapsing ? Math.min(18, (3.5 - engine.stateTimer) * 8) : 0;
 
-    // 1. Elevator guide rails (75m)
+    // 1. Elevator guide rails (75m — crimson steel rails + cable track)
     for (const shaft of layout.elevatorShafts || []) {
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
-      ctx.lineWidth = 1.1;
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
+      ctx.fillRect(shaft.x - 3.5, shaft.minY - 4, 7, shaft.maxY - shaft.minY + 4);
+
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(shaft.x - 4, shaft.minY - 4);
-      ctx.lineTo(shaft.x - 4, shaft.maxY);
-      ctx.moveTo(shaft.x + 4, shaft.minY - 4);
-      ctx.lineTo(shaft.x + 4, shaft.maxY);
+      ctx.moveTo(shaft.x - 3.5, shaft.minY - 4);
+      ctx.lineTo(shaft.x - 3.5, shaft.maxY);
+      ctx.moveTo(shaft.x + 3.5, shaft.minY - 4);
+      ctx.lineTo(shaft.x + 3.5, shaft.maxY);
       ctx.stroke();
 
-      // Pulley wheels at top & bottom
-      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = 'rgba(254, 202, 202, 0.45)';
+      ctx.lineWidth = 0.7;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(shaft.x, shaft.minY - 4);
+      ctx.lineTo(shaft.x, shaft.maxY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Top pulley wheel
+      ctx.fillStyle = '#e11d48';
       ctx.beginPath();
       ctx.arc(shaft.x, shaft.minY - 4, 4.5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = '#fda4af';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+
+    // 1b. 50m wire-mesh support cage beneath central oil drum
+    if (layout.oilDrum && layout.oilDrum.meshBox) {
+      this.drawWireMeshCage(ctx, layout.oilDrum.meshBox, engine.globalTime);
     }
 
     // 2. Ladders (behind girders slightly, or flush)
@@ -297,15 +317,15 @@ export class ArcadeRenderer {
       ctx.restore();
     }
 
-    // 4. Conveyors (50m)
+    // 4. Conveyors & end pulleys (50m)
     for (const conv of engine.conveyors) {
       this.drawConveyor(ctx, conv);
-    }
-    if (engine.conveyors.length > 0) {
-      // Draw center motor pulleys on Tier 1 and Tier 3
-      for (const py of [208, 128]) {
-        this.drawPulleyHub(ctx, 112, py + 3.5, engine.globalTime);
+      for (const px of conv.pulleys || []) {
+        this.drawPulleyHub(ctx, px, conv.y + 3.5, engine.globalTime * (conv.dir || 1));
       }
+    }
+    for (const tp of layout.topPulleys || []) {
+      this.drawPulleyHub(ctx, tp.x, tp.y + 3.5, engine.globalTime);
     }
 
     // 5. Elevators (75m)
@@ -388,6 +408,16 @@ export class ArcadeRenderer {
       ctx.moveTo(sx1, sy1 + th - 0.7);
       ctx.lineTo(sx2, sy2 + th - 0.7);
       ctx.stroke();
+
+      // Metallic steel rivet heads along girder
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      for (let x = sx1 + 4; x <= sx2 - 3; x += 14) {
+        const yTop = getSegmentY(seg, x);
+        if (yTop !== null) {
+          ctx.fillRect(x - 0.5, yTop + 0.4, 1, 0.9);
+          ctx.fillRect(x - 0.5, yTop + th - 1.3, 1, 0.9);
+        }
+      }
     }
   }
 
@@ -468,22 +498,60 @@ export class ArcadeRenderer {
     ctx.restore();
   }
 
-  drawPulleyHub(ctx, x, y, globalTime) {
+  drawWireMeshCage(ctx, box, globalTime) {
+    const w = box.x2 - box.x1;
+    const h = box.y2 - box.y1;
+    const pulse = 0.14 + Math.sin(globalTime * 12) * 0.04;
+    ctx.save();
+    ctx.fillStyle = `rgba(251, 146, 60, ${pulse})`;
+    ctx.fillRect(box.x1, box.y1, w, h);
+
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 0.85;
+    ctx.strokeRect(box.x1, box.y1, w, h);
+
+    // Crosshatch lattice
+    ctx.strokeStyle = 'rgba(147, 197, 253, 0.55)';
+    ctx.lineWidth = 0.65;
+    ctx.beginPath();
+    for (let x = box.x1; x <= box.x2; x += 6) {
+      ctx.moveTo(x, box.y1);
+      ctx.lineTo(Math.min(box.x2, x + 12), box.y2);
+      ctx.moveTo(x, box.y2);
+      ctx.lineTo(Math.min(box.x2, x + 12), box.y1);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawPulleyHub(ctx, x, y, spinPhase) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(globalTime * 4);
-    ctx.fillStyle = '#475569';
+    ctx.rotate(spinPhase * 4);
+
+    // Outer yellow/gold rim + blue hub
+    const grad = ctx.createRadialGradient(-1, -1, 0.5, 0, 0, 5.2);
+    grad.addColorStop(0, '#fde047');
+    grad.addColorStop(0.7, '#eab308');
+    grad.addColorStop(1, '#1d4ed8');
+    ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1;
+
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.lineWidth = 1.0;
     ctx.beginPath();
-    ctx.moveTo(-4, 0);
-    ctx.lineTo(4, 0);
-    ctx.moveTo(0, -4);
-    ctx.lineTo(0, 4);
+    ctx.moveTo(-3.6, 0);
+    ctx.lineTo(3.6, 0);
+    ctx.moveTo(0, -3.6);
+    ctx.lineTo(0, 3.6);
     ctx.stroke();
+
+    ctx.fillStyle = '#e0f2fe';
+    ctx.beginPath();
+    ctx.arc(0, 0, 1.3, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
@@ -491,18 +559,19 @@ export class ArcadeRenderer {
     const x1 = el.x - el.halfWidth;
     const w = el.halfWidth * 2;
     const grad = ctx.createLinearGradient(x1, el.y, x1, el.y + 5);
-    grad.addColorStop(0, '#fde047');
-    grad.addColorStop(1, '#ca8a04');
+    grad.addColorStop(0, '#fda4af');
+    grad.addColorStop(0.45, '#f43f5e');
+    grad.addColorStop(1, '#9f1239');
     ctx.fillStyle = grad;
-    ctx.fillRect(x1, el.y, w, 4.5);
+    ctx.fillRect(x1, el.y, w, 4.8);
 
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(x1 + 2, el.y + 1.4, w - 4, 1.5);
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 0.6;
+    ctx.strokeRect(x1, el.y, w, 4.8);
 
-    // Direction arrow indicator
     const blink = Math.sin(globalTime * 10) > 0;
-    ctx.fillStyle = el.dir < 0 ? (blink ? '#4ade80' : '#22c55e') : (blink ? '#fb7185' : '#e11d48');
-    ctx.fillRect(el.x - 1.5, el.y + 1.2, 3, 2);
+    ctx.fillStyle = el.dir < 0 ? (blink ? '#4ade80' : '#22c55e') : (blink ? '#fde047' : '#f59e0b');
+    ctx.fillRect(el.x - 1.5, el.y + 1.4, 3, 2);
   }
 
   drawRivet(ctx, r, globalTime) {
@@ -592,22 +661,32 @@ export class ArcadeRenderer {
   drawTitleScreen(ctx, engine) {
     const t = engine.globalTime;
 
-    // Arcade Marquee Title
+    // Iconic stacked blue-steel girder marquee logo
     ctx.save();
     ctx.textAlign = 'center';
-    ctx.font = '900 18px "Orbitron", "Impact", sans-serif';
-    ctx.fillStyle = '#7f1d1d';
-    ctx.fillText('DONKEY KONG', 113.5, 65.5);
-    const titleGrad = ctx.createLinearGradient(0, 48, 0, 68);
-    titleGrad.addColorStop(0, '#fde047');
-    titleGrad.addColorStop(0.5, '#fb7185');
-    titleGrad.addColorStop(1, '#e11d48');
-    ctx.fillStyle = titleGrad;
-    ctx.fillText('DONKEY KONG', 112, 64);
+    const logoGrad = ctx.createLinearGradient(0, 40, 0, 82);
+    logoGrad.addColorStop(0, '#93c5fd');
+    logoGrad.addColorStop(0.5, '#3b82f6');
+    logoGrad.addColorStop(1, '#1d4ed8');
 
-    ctx.font = 'bold 8.5px "Orbitron", "Courier New", monospace';
+    ctx.font = '900 20px "Orbitron", "Impact", sans-serif';
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#0f172a';
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillText('DONKEY', 113.5, 57.5);
+    ctx.fillText('KONG', 113.5, 78.5);
+
+    ctx.fillStyle = logoGrad;
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 0.8;
+    ctx.fillText('DONKEY', 112, 56);
+    ctx.strokeText('DONKEY', 112, 56);
+    ctx.fillText('KONG', 112, 77);
+    ctx.strokeText('KONG', 112, 77);
+
+    ctx.font = 'bold 7.2px "Orbitron", "Courier New", monospace';
     ctx.fillStyle = '#38bdf8';
-    ctx.fillText('1981 ARCADE • HD EDITION', 112, 78);
+    ctx.fillText('1981 US ARCADE • HD EDITION', 112, 91);
     ctx.restore();
 
     // Mini animated diorama girder

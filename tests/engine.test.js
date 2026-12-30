@@ -244,7 +244,7 @@ test('Reaching Pauline on 25m triggers Stage Clear and counts bonus into score',
 
   stepFrames(engine, 180);
   assert.ok(engine.score >= 4900, 'Bonus counted into score');
-  assert.equal(engine.layout.id, STAGE_50M, 'Advanced to 50m stage');
+  assert.equal(engine.layout.id, STAGE_100M, 'Advanced to 100m stage in 1981 US order');
 });
 
 test('Losing last life transitions to GAME OVER', () => {
