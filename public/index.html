@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Donkey Kong HD — 1981 Arcade Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="arcade-shell">
+    <header class="cabinet-marquee">
+      <div class="marquee-badge">1981 ARCADE</div>
+      <h1>DONKEY KONG <span class="hd-tag">HD</span></h1>
+      <div class="marquee-controls">
+        <button id="btn-start" class="ctrl-btn primary">NEW GAME</button>
+        <button id="btn-pause" class="ctrl-btn">PAUSE (P)</button>
+        <button id="btn-mode" class="ctrl-btn">ORDER: 25-100M</button>
+        <button id="btn-sound" class="ctrl-btn">SOUND: ON</button>
+        <button id="btn-crt" class="ctrl-btn">CRT FX: ON</button>
+      </div>
+    </header>
+
+    <main class="cabinet-stage">
+      <div class="bezel-frame">
+        <canvas id="game-canvas" aria-label="Donkey Kong HD Arcade Screen"></canvas>
+      </div>
+
+      <aside class="side-panel">
+        <section class="panel-card">
+          <h2>STAGE JUMP</h2>
+          <div class="stage-grid">
+            <button class="stage-btn" data-stage="25m">25M<span>GIRDERS</span></button>
+            <button class="stage-btn" data-stage="50m">50M<span>FACTORY</span></button>
+            <button class="stage-btn" data-stage="75m">75M<span>ELEVATORS</span></button>
+            <button class="stage-btn" data-stage="100m">100M<span>RIVETS</span></button>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <h2>CONTROLS</h2>
+          <ul class="key-list">
+            <li><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> <span>Run</span></li>
+            <li><kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>S</kbd> <span>Climb Ladders</span></li>
+            <li><kbd>SPACE</kbd> / <kbd>Z</kbd> <span>Jump</span></li>
+            <li><kbd>P</kbd> <span>Pause</span></li>
+            <li><kbd>M</kbd> <span>Mute Audio</span></li>
+          </ul>
+        </section>
+
+        <section class="panel-card">
+          <h2>ARCADE TIPS</h2>
+          <p class="tip-text">
+            Jump barrels &amp; fireballs for <strong>+100</strong> (<strong>+300</strong> double jump).
+            Grab hammers to smash hazards for <strong>+300 / +500</strong>!
+            Pop all <strong>8 rivets</strong> on 100M to topple Donkey Kong.
+          </p>
+        </section>
+      </aside>
+    </main>
+
+    <section class="touch-controls" aria-label="Touch Arcade Controls">
+      <div class="dpad">
+        <button id="pad-up" class="pad-btn up" aria-label="Climb Up">▲</button>
+        <button id="pad-left" class="pad-btn left" aria-label="Move Left">◀</button>
+        <button id="pad-right" class="pad-btn right" aria-label="Move Right">▶</button>
+        <button id="pad-down" class="pad-btn down" aria-label="Climb Down">▼</button>
+      </div>
+      <button id="pad-jump" class="jump-btn" aria-label="Jump">JUMP</button>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
