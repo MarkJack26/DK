@@ -751,36 +751,36 @@ export class ArcadeRenderer {
 
   drawHowHighScreen(ctx, engine) {
     const info = STAGE_INFO[engine.layout.id];
-    const step = info.dkHeightStep;
+    const step = typeof engine.getHowHighStep === 'function'
+      ? engine.getHowHighStep()
+      : engine.stageIndex + 1;
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#38bdf8';
     ctx.font = 'bold 9px "Orbitron", "Courier New", monospace';
-    ctx.fillText('HOW HIGH CAN YOU GET?', 112, 62);
+    ctx.fillText('HOW HIGH CAN YOU GET ?', 112, 62);
 
     const heights = [
-      { label: '100 M', y: 92, s: 4 },
-      { label: '75 M', y: 126, s: 3 },
-      { label: '50 M', y: 160, s: 2 },
-      { label: '25 M', y: 194, s: 1 },
+      { label: '100 m', y: 96, s: 4 },
+      { label: '75 m', y: 130, s: 3 },
+      { label: '50 m', y: 164, s: 2 },
+      { label: '25 m', y: 198, s: 1 },
     ];
 
     for (const h of heights) {
-      const reached = step >= h.s;
-      ctx.fillStyle = reached ? '#fde047' : '#334155';
+      if (h.s > step) continue;
+      ctx.fillStyle = '#fde047';
       ctx.font = 'bold 8px "Orbitron", "Courier New", monospace';
       ctx.textAlign = 'left';
       ctx.fillText(h.label, 128, h.y);
 
-      if (reached) {
-        drawDonkeyKong(ctx, { x: 96, y: h.y + 4, pose: h.s === step ? 'pound' : 'idle' }, engine.globalTime);
-      }
+      drawDonkeyKong(ctx, { x: 96, y: h.y + 4, pose: h.s === step ? 'pound' : 'idle' }, engine.globalTime);
     }
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f43f5e';
     ctx.font = 'bold 7.5px "Orbitron", "Courier New", monospace';
-    ctx.fillText(`${info.heightLabel} — ${info.title}`, 112, 228);
+    ctx.fillText(info.title, 112, 230);
   }
 
   drawStageClearOverlay(ctx, engine) {

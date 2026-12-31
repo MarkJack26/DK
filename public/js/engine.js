@@ -90,6 +90,16 @@ export class DonkeyKongEngine {
     this.mode = mode === 'us1981' ? 'us1981' : 'full4';
   }
 
+  /**
+   * Authentic 1981 arcade "HOW HIGH CAN YOU GET?" step (25m per board played in the current level).
+   * L=01: board 1 -> 1 (25m), board 2 -> 2 (50m).
+   * L=02: boards 1..3 -> 1..3 (25m, 50m, 75m).
+   * L=03+: boards 1..4 -> 1..4 (25m, 50m, 75m, 100m).
+   */
+  getHowHighStep() {
+    return Math.max(1, Math.min(4, this.stageIndex + 1));
+  }
+
   startNewGame(options = {}) {
     if (options.mode) this.setMode(options.mode);
     this.score = 0;

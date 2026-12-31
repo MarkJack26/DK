@@ -245,6 +245,45 @@ test('Reaching Pauline on 25m triggers Stage Clear and counts bonus into score',
   stepFrames(engine, 180);
   assert.ok(engine.score >= 4900, 'Bonus counted into score');
   assert.equal(engine.layout.id, STAGE_100M, 'Advanced to 100m stage in 1981 US order');
+  assert.equal(engine.getHowHighStep(), 2, 'L=01 stage 2 shows 50m (2nd step) on HOW HIGH screen');
+});
+
+test('HOW HIGH screen increments by 25m per board across L=01, L=02, and L=03', () => {
+  const engine = new DonkeyKongEngine({ rng: () => 0.99, mode: 'us1981' });
+  engine.startNewGame({ skipIntro: true });
+
+  // L=01: 25m (step 1) -> 100m (step 2)
+  assert.equal(engine.level, 1);
+  assert.equal(engine.getHowHighStep(), 1);
+  engine.advanceStage();
+  assert.equal(engine.layout.id, STAGE_100M);
+  assert.equal(engine.getHowHighStep(), 2);
+
+  // L=02: 25m (step 1) -> 75m (step 2) -> 100m (step 3)
+  engine.advanceStage();
+  assert.equal(engine.level, 2);
+  assert.equal(engine.layout.id, STAGE_25M);
+  assert.equal(engine.getHowHighStep(), 1);
+  engine.advanceStage();
+  assert.equal(engine.layout.id, STAGE_75M);
+  assert.equal(engine.getHowHighStep(), 2);
+  engine.advanceStage();
+  assert.equal(engine.layout.id, STAGE_100M);
+  assert.equal(engine.getHowHighStep(), 3);
+
+  // L=03: 25m -> 50m -> 75m -> 100m (steps 1..4)
+  engine.advanceStage();
+  assert.equal(engine.level, 3);
+  assert.equal(engine.getHowHighStep(), 1);
+  engine.advanceStage();
+  assert.equal(engine.layout.id, STAGE_50M);
+  assert.equal(engine.getHowHighStep(), 2);
+  engine.advanceStage();
+  assert.equal(engine.layout.id, STAGE_75M);
+  assert.equal(engine.getHowHighStep(), 3);
+  engine.advanceStage();
+  assert.equal(engine.layout.id, STAGE_100M);
+  assert.equal(engine.getHowHighStep(), 4);
 });
 
 test('Losing last life transitions to GAME OVER', () => {
